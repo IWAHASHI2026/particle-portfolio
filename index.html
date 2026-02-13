@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | パーティクルネットワーク</title>
+    <style>
+        /* ===== リセットと基本スタイル ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            /* ダークグラデーション背景 */
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 30%, #0a1628 60%, #0d0d1f 100%);
+            background-attachment: fixed;
+        }
+
+        /* ===== パーティクル用キャンバス ===== */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== メインコンテンツ ===== */
+        .content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ===== ヒーローセクション ===== */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: #94a3b8;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .scroll-indicator {
+            margin-top: 3rem;
+            animation: bounce 2s ease-in-out infinite;
+            color: #64748b;
+            font-size: 1.5rem;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        /* ===== セクション共通 ===== */
+        section {
+            padding: 5rem 0;
+        }
+
+        section h2 {
+            font-size: clamp(1.5rem, 4vw, 2.25rem);
+            margin-bottom: 2rem;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== Aboutセクション ===== */
+        .about p {
+            line-height: 1.9;
+            color: #cbd5e1;
+            font-size: 1.05rem;
+        }
+
+        /* ===== スキルセクション ===== */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(96, 165, 250, 0.4);
+        }
+
+        .skill-card h3 {
+            font-size: 1.1rem;
+            color: #a78bfa;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-card p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* ===== プロジェクトセクション ===== */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .project-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .project-item:hover {
+            border-color: rgba(244, 114, 182, 0.4);
+        }
+
+        .project-item h3 {
+            font-size: 1.15rem;
+            color: #f472b6;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-item p {
+            color: #94a3b8;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* ===== コンタクトセクション ===== */
+        .contact {
+            text-align: center;
+            padding-bottom: 6rem;
+        }
+
+        .contact p {
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .contact-link {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            border-radius: 9999px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .contact-link:hover {
+            background: rgba(96, 165, 250, 0.15);
+            color: #93bbfd;
+        }
+
+        /* ===== フッター ===== */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #475569;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ===== レスポンシブ ===== */
+        @media (max-width: 600px) {
+            .content {
+                padding: 1rem;
+            }
+
+            section {
+                padding: 3rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- パーティクル描画用キャンバス -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- メインコンテンツ -->
+    <div class="content">
+
+        <!-- ヒーローセクション -->
+        <section class="hero">
+            <h1>Welcome to My Portfolio</h1>
+            <p>クリエイティブなWebエクスペリエンスをデザイン＆開発しています。マウスを動かして、パーティクルとのインタラクションをお楽しみください。</p>
+            <div class="scroll-indicator">&#8595;</div>
+        </section>
+
+        <!-- 自己紹介セクション -->
+        <section class="about">
+            <h2>About</h2>
+            <p>モダンなWeb技術を活用し、パフォーマンスと美しさを両立したWebサイトを構築します。ユーザー体験を第一に考え、アクセシブルで直感的なインターフェースの設計を大切にしています。</p>
+        </section>
+
+        <!-- スキルセクション -->
+        <section class="skills">
+            <h2>Skills</h2>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <h3>フロントエンド</h3>
+                    <p>HTML / CSS / JavaScript を中心としたモダンUI開発</p>
+                </div>
+                <div class="skill-card">
+                    <h3>インタラクション</h3>
+                    <p>Canvas API / アニメーションを活用したリッチな表現</p>
+                </div>
+                <div class="skill-card">
+                    <h3>デザイン</h3>
+                    <p>UI/UX設計・レスポンシブデザイン・アクセシビリティ</p>
+                </div>
+                <div class="skill-card">
+                    <h3>パフォーマンス</h3>
+                    <p>Core Web Vitals最適化・軽量で高速な実装</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- プロジェクトセクション -->
+        <section class="projects">
+            <h2>Projects</h2>
+            <div class="project-list">
+                <div class="project-item">
+                    <h3>パーティクルネットワーク</h3>
+                    <p>Canvas APIを使用した、マウス追従型パーティクルシステム。パーティクル同士が近づくと線でつながり、美しいネットワークを形成します。</p>
+                </div>
+                <div class="project-item">
+                    <h3>レスポンシブポートフォリオ</h3>
+                    <p>フレームワーク不使用で構築したポートフォリオサイト。あらゆるデバイスで快適に閲覧できるレスポンシブデザインを採用しています。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- コンタクトセクション -->
+        <section class="contact">
+            <h2>Contact</h2>
+            <p>お仕事のご依頼やご相談はお気軽にどうぞ。</p>
+            <a href="mailto:example@example.com" class="contact-link">メールを送る</a>
+        </section>
+
+    </div>
+
+    <!-- フッター -->
+    <footer>
+        <p>&copy; 2026 Portfolio. All rights reserved.</p>
+    </footer>
+
+    <script>
+        /* ===== パーティクルシステム ===== */
+        (function () {
+            'use strict';
+
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+
+            /* --- 設定値 --- */
+            const CONFIG = {
+                /* パーティクル間を線で結ぶ最大距離 */
+                linkDistance: 140,
+                /* マウスがパーティクルに影響を与える半径 */
+                mouseRadius: 180,
+                /* マウスによる引き寄せ力の強さ */
+                mouseForce: 0.04,
+                /* パーティクルの基本速度 */
+                speed: 0.4,
+                /* パーティクルの最小サイズ */
+                minSize: 1.5,
+                /* パーティクルの最大サイズ */
+                maxSize: 3.5,
+                /* 爆発を発生させる密集パーティクル数の閾値 */
+                explosionThreshold: 8,
+                /* 密集判定の半径 */
+                clusterRadius: 80,
+                /* 爆発の力の強さ */
+                explosionForce: 8,
+                /* 爆発エフェクトの火花数 */
+                sparkCount: 15,
+                /* 爆発判定のクールダウン（フレーム数） */
+                explosionCooldown: 60,
+            };
+
+            /* --- マウス座標の管理 --- */
+            const mouse = { x: null, y: null };
+
+            document.addEventListener('mousemove', function (e) {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            document.addEventListener('mouseleave', function () {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            /* タッチ対応 */
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches.length > 0) {
+                    mouse.x = e.touches[0].clientX;
+                    mouse.y = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', function () {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            /* --- パーティクルクラス --- */
+            function Particle() {
+                this.reset();
+            }
+
+            Particle.prototype.reset = function () {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = CONFIG.minSize + Math.random() * (CONFIG.maxSize - CONFIG.minSize);
+                /* ランダムな方向と速度 */
+                var angle = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(angle) * CONFIG.speed * (0.5 + Math.random() * 0.5);
+                this.vy = Math.sin(angle) * CONFIG.speed * (0.5 + Math.random() * 0.5);
+                /* パーティクルの色相（青〜紫〜ピンク系） */
+                this.hue = 200 + Math.random() * 80;
+                this.alpha = 0.4 + Math.random() * 0.4;
+            };
+
+            Particle.prototype.update = function () {
+                /* マウスとのインタラクション */
+                if (mouse.x !== null && mouse.y !== null) {
+                    var dx = mouse.x - this.x;
+                    var dy = mouse.y - this.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < CONFIG.mouseRadius && dist > 0) {
+                        /* 距離が近いほど強く引き寄せる */
+                        var force = (1 - dist / CONFIG.mouseRadius) * CONFIG.mouseForce;
+                        this.vx += dx / dist * force;
+                        this.vy += dy / dist * force;
+                    }
+                }
+
+                /* 速度の減衰（滑らかに止まるように） */
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+
+                /* 最低速度の保証（完全に止まらないように） */
+                var currentSpeed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (currentSpeed < CONFIG.speed * 0.3) {
+                    var angle = Math.atan2(this.vy, this.vx);
+                    this.vx = Math.cos(angle) * CONFIG.speed * 0.3;
+                    this.vy = Math.sin(angle) * CONFIG.speed * 0.3;
+                }
+
+                /* 位置の更新 */
+                this.x += this.vx;
+                this.y += this.vy;
+
+                /* 画面端で反対側から出現（ループ） */
+                if (this.x < -10) this.x = canvas.width + 10;
+                if (this.x > canvas.width + 10) this.x = -10;
+                if (this.y < -10) this.y = canvas.height + 10;
+                if (this.y > canvas.height + 10) this.y = -10;
+            };
+
+            Particle.prototype.draw = function () {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = 'hsla(' + this.hue + ', 70%, 70%, ' + this.alpha + ')';
+                ctx.fill();
+            };
+
+            /* --- 爆発エフェクト用の火花クラス --- */
+            function Spark(x, y, hue) {
+                this.x = x;
+                this.y = y;
+                var angle = Math.random() * Math.PI * 2;
+                var speed = 2 + Math.random() * 4;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.size = 1 + Math.random() * 2.5;
+                this.hue = hue + Math.random() * 40 - 20;
+                this.alpha = 1.0;
+                /* 火花の寿命（フレーム数） */
+                this.life = 30 + Math.floor(Math.random() * 30);
+                this.maxLife = this.life;
+            }
+
+            Spark.prototype.update = function () {
+                this.vx *= 0.96;
+                this.vy *= 0.96;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+                this.alpha = Math.max(0, this.life / this.maxLife);
+                return this.life > 0;
+            };
+
+            Spark.prototype.draw = function () {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.alpha, 0, Math.PI * 2);
+                ctx.fillStyle = 'hsla(' + this.hue + ', 100%, 75%, ' + this.alpha + ')';
+                ctx.fill();
+            };
+
+            /* 火花の配列 */
+            var sparks = [];
+
+            /* 爆発クールダウンカウンター */
+            var explosionCooldownTimer = 0;
+
+            /* --- 爆発の衝撃波エフェクト --- */
+            function ShockWave(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 0;
+                this.maxRadius = CONFIG.clusterRadius * 2;
+                this.alpha = 0.6;
+                this.life = 20;
+                this.maxLife = 20;
+            }
+
+            ShockWave.prototype.update = function () {
+                this.radius += (this.maxRadius - this.radius) * 0.15;
+                this.life--;
+                this.alpha = Math.max(0, (this.life / this.maxLife) * 0.6);
+                return this.life > 0;
+            };
+
+            ShockWave.prototype.draw = function () {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 200, 100, ' + this.alpha + ')';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            };
+
+            var shockWaves = [];
+
+            /* --- 密集パーティクルの検出と爆発処理 --- */
+            function checkExplosions() {
+                if (explosionCooldownTimer > 0) {
+                    explosionCooldownTimer--;
+                    return;
+                }
+
+                for (var i = 0; i < particles.length; i++) {
+                    var clustered = [];
+                    for (var j = 0; j < particles.length; j++) {
+                        if (i === j) continue;
+                        var dx = particles[i].x - particles[j].x;
+                        var dy = particles[i].y - particles[j].y;
+                        var dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < CONFIG.clusterRadius) {
+                            clustered.push(j);
+                        }
+                    }
+
+                    /* 閾値を超えたら爆発を発生 */
+                    if (clustered.length >= CONFIG.explosionThreshold - 1) {
+                        var centerX = particles[i].x;
+                        var centerY = particles[i].y;
+
+                        /* 密集の中心座標を計算 */
+                        for (var k = 0; k < clustered.length; k++) {
+                            centerX += particles[clustered[k]].x;
+                            centerY += particles[clustered[k]].y;
+                        }
+                        centerX /= (clustered.length + 1);
+                        centerY /= (clustered.length + 1);
+
+                        /* 密集パーティクルを外側に弾き飛ばす */
+                        var allInvolved = [i].concat(clustered);
+                        for (var k = 0; k < allInvolved.length; k++) {
+                            var p = particles[allInvolved[k]];
+                            var dx = p.x - centerX;
+                            var dy = p.y - centerY;
+                            var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                            p.vx = (dx / dist) * CONFIG.explosionForce * (0.5 + Math.random() * 0.5);
+                            p.vy = (dy / dist) * CONFIG.explosionForce * (0.5 + Math.random() * 0.5);
+                        }
+
+                        /* 火花エフェクトを生成 */
+                        var avgHue = particles[i].hue;
+                        for (var k = 0; k < CONFIG.sparkCount; k++) {
+                            sparks.push(new Spark(centerX, centerY, avgHue));
+                        }
+
+                        /* 衝撃波エフェクトを生成 */
+                        shockWaves.push(new ShockWave(centerX, centerY));
+
+                        /* クールダウン開始 */
+                        explosionCooldownTimer = CONFIG.explosionCooldown;
+                        return;
+                    }
+                }
+            }
+
+            /* --- パーティクル配列の初期化 --- */
+            var particles = [];
+
+            /* デバイスの画面サイズに応じてパーティクル数を決定 */
+            function getParticleCount() {
+                var area = window.innerWidth * window.innerHeight;
+                /* 約10,000pxあたり1パーティクル（上限200、下限30） */
+                return Math.max(30, Math.min(200, Math.floor(area / 10000)));
+            }
+
+            function initParticles() {
+                var count = getParticleCount();
+                particles = [];
+                for (var i = 0; i < count; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            /* --- キャンバスサイズの調整 --- */
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            /* リサイズ時の処理（デバウンス付き） */
+            var resizeTimer = null;
+            window.addEventListener('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    resizeCanvas();
+                    initParticles();
+                }, 250);
+            });
+
+            /* --- パーティクル間の接続線を描画 --- */
+            function drawLinks() {
+                for (var i = 0; i < particles.length; i++) {
+                    for (var j = i + 1; j < particles.length; j++) {
+                        var dx = particles[i].x - particles[j].x;
+                        var dy = particles[i].y - particles[j].y;
+                        var dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < CONFIG.linkDistance) {
+                            /* 距離に応じて透明度を調整 */
+                            var opacity = (1 - dist / CONFIG.linkDistance) * 0.25;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = 'rgba(140, 160, 255, ' + opacity + ')';
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            /* --- マウス周辺の接続線を描画 --- */
+            function drawMouseLinks() {
+                if (mouse.x === null || mouse.y === null) return;
+
+                for (var i = 0; i < particles.length; i++) {
+                    var dx = mouse.x - particles[i].x;
+                    var dy = mouse.y - particles[i].y;
+                    var dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < CONFIG.mouseRadius) {
+                        var opacity = (1 - dist / CONFIG.mouseRadius) * 0.35;
+                        ctx.beginPath();
+                        ctx.moveTo(mouse.x, mouse.y);
+                        ctx.lineTo(particles[i].x, particles[i].y);
+                        ctx.strokeStyle = 'rgba(167, 139, 250, ' + opacity + ')';
+                        ctx.lineWidth = 0.6;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            /* --- アニメーションループ --- */
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                /* パーティクルの更新と描画 */
+                for (var i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+
+                /* 接続線の描画 */
+                drawLinks();
+                drawMouseLinks();
+
+                /* 密集パーティクルの爆発判定 */
+                checkExplosions();
+
+                /* 火花エフェクトの更新と描画 */
+                for (var i = sparks.length - 1; i >= 0; i--) {
+                    if (!sparks[i].update()) {
+                        sparks.splice(i, 1);
+                    } else {
+                        sparks[i].draw();
+                    }
+                }
+
+                /* 衝撃波エフェクトの更新と描画 */
+                for (var i = shockWaves.length - 1; i >= 0; i--) {
+                    if (!shockWaves[i].update()) {
+                        shockWaves.splice(i, 1);
+                    } else {
+                        shockWaves[i].draw();
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            /* --- 初期化と開始 --- */
+            resizeCanvas();
+            initParticles();
+            animate();
+
+        })();
+    </script>
+
+</body>
+</html>
